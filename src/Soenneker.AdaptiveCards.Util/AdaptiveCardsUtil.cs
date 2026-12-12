@@ -150,7 +150,7 @@ public sealed class AdaptiveCardsUtil : IAdaptiveCardsUtil
         if (string.IsNullOrEmpty(content))
             return;
 
-        if (content.Length > _maxTextBytes / 4 && Encoding.UTF8.GetByteCount(content) > _maxTextBytes)
+        if (content.Length > _maxTextBytes || (content.Length > _maxTextBytes / 3 && Encoding.UTF8.GetByteCount(content) > _maxTextBytes))
         {
             _logger?.LogError("Truncating large text block for MS Teams. Content length: {Length} chars", content.Length);
             int length = Math.Min(_truncateChars, content.Length);
@@ -202,8 +202,8 @@ public sealed class AdaptiveCardsUtil : IAdaptiveCardsUtil
         using JsonDocument document = JsonDocument.Parse(json);
         JsonElement root = document.RootElement;
         if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty("type", out JsonElement type)
-            || type.ValueKind != JsonValueKind.String || type.GetString() != "AdaptiveCard")
+            || type.ValueKind != JsonValueKind.String || !type.ValueEquals("AdaptiveCard"u8))
             throw new JsonException("The root type must be AdaptiveCard.");
-        return JsonUtil.Deserialize(json, _compact.AdaptiveCard)!;
+        return root.Deserialize(_compact.AdaptiveCard) ?? throw new JsonException("Expected an AdaptiveCard.");
     }
 }
