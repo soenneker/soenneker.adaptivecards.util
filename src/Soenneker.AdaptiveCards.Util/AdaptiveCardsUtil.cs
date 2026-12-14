@@ -85,6 +85,7 @@ public sealed class AdaptiveCardsUtil : IAdaptiveCardsUtil
         AdaptiveCard card = CreateTeamsCard();
         AddHeader(card, title, summary);
 
+        card.Body.Value.EnsureCapacity(card.Body.Value.Count + items.Count + 5);
         var header = new ColumnSet
         {
             Type = ColumnSetType.ColumnSet,
@@ -98,8 +99,8 @@ public sealed class AdaptiveCardsUtil : IAdaptiveCardsUtil
         foreach (T item in items)
         {
             var row = new ColumnSet { Type = ColumnSetType.ColumnSet, Columns = new List<Column>(columns.Count) };
-            foreach (AdaptiveCardColumn<T> column in columns)
-                row.Columns.Value.Add(CreateColumn(column.ValueSelector(item) ?? string.Empty, false));
+            for (int i = 0; i < columns.Count; i++)
+                row.Columns.Value.Add(CreateColumn(columns[i].ValueSelector(item) ?? string.Empty, false));
             card.Body.Value.Add(ImplementationsOfElement.FromVariant2(row));
         }
 
@@ -142,7 +143,7 @@ public sealed class AdaptiveCardsUtil : IAdaptiveCardsUtil
         var block = new TextBlock { Type = TextBlockType.TextBlock, Text = text, Wrap = true };
         if (header)
             block.Weight = FontWeight.FromVariant1(FontWeightVariant1.Bolder);
-        return new Column { Type = ColumnType.Column, Items = new List<ImplementationsOfElement> { ImplementationsOfElement.FromVariant16(block) } };
+        return new Column { Type = ColumnType.Column, Items = new List<ImplementationsOfElement>(1) { ImplementationsOfElement.FromVariant16(block) } };
     }
 
     private void AddTextBlock(AdaptiveCard card, string? content)
