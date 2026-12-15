@@ -47,6 +47,6 @@
 
     <ItemGroup>
         <PackageReference Include="Soenneker.AdaptiveCards.Dtos" Version="11.0.22" />
-        <PackageReference Include="Soenneker.Utils.Json" Version="11.0.2863" />
+        <PackageReference Include="Soenneker.Utils.Json" Version="11.0.2865" />
     </ItemGroup>
 </Project>
