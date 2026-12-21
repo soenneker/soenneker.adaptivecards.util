@@ -10,6 +10,39 @@ namespace Soenneker.AdaptiveCards.Util.Tests;
 public sealed class AdaptiveCardsUtilTests
 {
     [Test]
+    public void ChangingOneCardDoesNotChangeAnother()
+    {
+        var util = new AdaptiveCardsUtil();
+        var facts = new Dictionary<string, string?> { ["Empty"] = null, ["Missing"] = "" };
+        AdaptiveCard first = util.Build("Title", facts: facts);
+        AdaptiveCard second = util.Build("Title", facts: facts);
+        string original = util.Serialize(second);
+        first.Body.Value[0].AsVariant16().Text = "New";
+        first.Body.Value[0].AsVariant16().Weight = FontWeight.FromVariant1(FontWeightVariant1.Default);
+        first.Body.Value.Clear();
+        if (original != util.Serialize(second) || original.Contains("FactSet"))
+            throw new Exception("Card content was shared or empty facts were emitted.");
+    }
+
+    [Test]
+    public void RootTypeMustBePresentAndValid()
+    {
+        var util = new AdaptiveCardsUtil();
+        foreach (string json in new[]
+        {
+            """{"type":null}""", """{"TYPE":"AdaptiveCard"}""", """{"type":1}""",
+            """{"type":"AdaptiveCard"} {}""", """{"type":"AdaptiveCard","type":"Other"}"""
+        })
+        {
+            try { util.Deserialize(json); }
+            catch (JsonException) { continue; }
+            throw new Exception("Invalid card accepted: " + json);
+        }
+
+        util.Deserialize("""{"t\u0079pe":"Adapti\u0076eCard"}""");
+    }
+
+    [Test]
     public void NestedCardRoundTrips()
     {
         const string json = """
